@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Personnel</h2>
+    <a href="{% url 'person_create' %}" class="btn btn-primary">Add Person</a>
+</div>
+
+<!-- Filters -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <select name="type" class="form-select">
+                    <option value="">All Types</option>
+                    <option value="TLT" {% if request.GET.type == 'TLT' %}selected{% endif %}>TLT</option>
+                    <option value="Staff" {% if request.GET.type == 'Staff' %}selected{% endif %}>Staff</option>
+                    <option value="Dependent" {% if request.GET.type == 'Dependent' %}selected{% endif %}>Dependent</option>
+                    <option value="CDH" {% if request.GET.type == 'CDH' %}selected{% endif %}>CDH</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <select name="location" class="form-select">
+                    <option value="">All Locations</option>
+                    <option value="Ashgabat" {% if request.GET.location == 'Ashgabat' %}selected{% endif %}>Ashgabat</option>
+                    <option value="Kiyanly" {% if request.GET.location == 'Kiyanly' %}selected{% endif %}>Kiyanly</option>
+                    <option value="Offshore" {% if request.GET.location == 'Offshore' %}selected{% endif %}>Offshore</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-secondary">Filter</button>
+                <a href="{% url 'person_list' %}" class="btn btn-outline-secondary">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Personnel Table -->
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Staff ID</th>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Position</th>
+                    <th>Location</th>
+                    <th>Work Regime</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for person in persons %}
+                <tr>
+                    <td>{{ person.staff_id }}</td>
+                    <td>{{ person.name }}</td>
+                    <td>
+                        <span class="badge
+                            {% if person.person_type == 'TLT' %}bg-primary
+                            {% elif person.person_type == 'Staff' %}bg-success
+                            {% elif person.person_type == 'Dependent' %}bg-info
+                            {% else %}bg-warning{% endif %}">
+                            {{ person.person_type }}
+                        </span>
+                    </td>
+                    <td>{{ person.position|default:"-" }}</td>
+                    <td>{{ person.work_location }}</td>
+                    <td>{{ person.work_regime|default:"-" }}</td>
+                    <td>
+                        <a href="{% url 'person_edit' person.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <a href="{% url 'person_delete' person.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-4 text-muted">No personnel found. <a href="{% url 'person_create' %}">Add one now</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

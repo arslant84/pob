@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/leaflet.css' %}">
+<style>
+    #map {
+        height: 600px;
+        border-radius: 15px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .location-popup {
+        text-align: center;
+        min-width: 120px;
+    }
+    .location-popup h5 {
+        margin: 0 0 5px 0;
+        color: #333;
+    }
+    .location-popup .count {
+        font-size: 24px;
+        font-weight: bold;
+    }
+    .legend {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .legend-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 8px;
+    }
+    .legend-color {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        margin-right: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Personnel Location Map</h2>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+</div>
+
+<div class="row">
+    <div class="col-md-9">
+        <div id="map"></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Locations</h5>
+            </div>
+            <div class="card-body">
+                {% for loc in locations %}
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="d-flex align-items-center">
+                        <span class="legend-color" style="background: {{ loc.color }};"></span>
+                        <span>{{ loc.name }}</span>
+                    </div>
+                    <span class="badge bg-secondary">{{ loc.count }}</span>
+                </div>
+                {% endfor %}
+                <hr>
+                <div class="d-flex justify-content-between">
+                    <strong>Total</strong>
+                    <strong>{% for loc in locations %}{% if forloop.first %}{% widthratio loc.count 1 1 as total %}{% endif %}{% endfor %}{{ locations|length }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-3">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Quick Stats</h5>
+            </div>
+            <div class="card-body">
+                {% for loc in locations %}
+                <div class="mb-2">
+                    <small class="text-muted">{{ loc.name }}</small>
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar" role="progressbar"
+                             style="width: {% widthratio loc.count 100 100 %}%; background-color: {{ loc.color }};"
+                             aria-valuenow="{{ loc.count }}" aria-valuemin="0" aria-valuemax="100">
+                            {{ loc.count }} personnel
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/leaflet.js' %}"></script>
+<script>
+    // Initialize map centered on Turkmenistan
+    var map = L.map('map').setView([39.0, 56.0], 6);
+
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Location data from Django
+    var locations = [
+        {% for loc in locations %}
+        {
+            name: "{{ loc.name }}",
+            lat: {{ loc.lat }},
+            lng: {{ loc.lng }},
+            count: {{ loc.count }},
+            color: "{{ loc.color }}"
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    // Add markers for each location
+    locations.forEach(function(loc) {
+        // Create custom icon
+        var markerHtml = '<div style="background-color: ' + loc.color + '; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 14px; border: 3px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.3);">' + loc.count + '</div>';
+
+        var customIcon = L.divIcon({
+            html: markerHtml,
+            className: 'custom-marker',
+            iconSize: [40, 40],
+            iconAnchor: [20, 20]
+        });
+
+        // Add marker
+        var marker = L.marker([loc.lat, loc.lng], {icon: customIcon}).addTo(map);
+
+        // Add popup
+        marker.bindPopup(
+            '<div class="location-popup">' +
+            '<h5>' + loc.name + '</h5>' +
+            '<div class="count" style="color: ' + loc.color + ';">' + loc.count + '</div>' +
+            '<small>Personnel</small>' +
+            '</div>'
+        );
+    });
+
+    // Fit bounds to show all markers
+    if (locations.length > 0) {
+        var bounds = L.latLngBounds(locations.map(function(loc) {
+            return [loc.lat, loc.lng];
+        }));
+        map.fitBounds(bounds, {padding: [50, 50]});
+    }
+</script>
+{% endblock %}

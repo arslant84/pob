@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">{{ title }}</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <!-- Basic Information -->
+                    <h6 class="text-primary mb-3">Basic Information</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label">Staff ID</label>
+                            {{ form.staff_id }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Name</label>
+                            {{ form.name }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Date of Birth</label>
+                            {{ form.date_of_birth }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Person Type</label>
+                            {{ form.person_type }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Position</label>
+                            {{ form.position }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Work Location</label>
+                            {{ form.work_location }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Work Regime</label>
+                            {{ form.work_regime }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Family Status</label>
+                            {{ form.family_status }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Related Staff (for Dependents)</label>
+                            {{ form.related_staff }}
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Turkmenistan Contact -->
+                    <h6 class="text-success mb-3">Turkmenistan Contact</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-8">
+                            <label class="form-label">Address in Turkmenistan</label>
+                            {{ form.address_turkmenistan }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">TM Phone Number</label>
+                            {{ form.phone_turkmenistan }}
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Malaysia Contact -->
+                    <h6 class="text-info mb-3">Malaysia Contact</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-8">
+                            <label class="form-label">Permanent Address in Malaysia</label>
+                            {{ form.address_malaysia }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Phone Number in Malaysia</label>
+                            {{ form.phone_malaysia }}
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Next of Kin -->
+                    <h6 class="text-warning mb-3">Next of Kin Information</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Next of Kin Name</label>
+                            {{ form.next_of_kin_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Relationship</label>
+                            {{ form.next_of_kin_relationship }}
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">Next of Kin Address</label>
+                            {{ form.next_of_kin_address }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Next of Kin Phone</label>
+                            {{ form.next_of_kin_phone }}
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary">Save</button>
+                        <a href="{% url 'person_list' %}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

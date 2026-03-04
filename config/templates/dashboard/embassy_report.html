@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<style>
+    .report-table th {
+        background-color: #1a1c2e;
+        color: white;
+        font-size: 12px;
+        vertical-align: middle;
+    }
+    .report-table td {
+        font-size: 13px;
+        vertical-align: middle;
+    }
+    .report-header {
+        background: linear-gradient(135deg, #1a1c2e 0%, #2d3154 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+    @media print {
+        .sidebar, .no-print {
+            display: none !important;
+        }
+        .main-content {
+            margin: 0;
+            padding: 10px;
+        }
+        .col-md-10 {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="report-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h4 class="mb-1">Malaysian Embassy Report</h4>
+            <small>Personnel Registration for Embassy of Malaysia, Turkmenistan</small>
+        </div>
+        <div class="no-print">
+            <a href="{% url 'embassy_report_export' %}" class="btn btn-success me-2">
+                Export CSV
+            </a>
+            <button onclick="window.print()" class="btn btn-light">
+                Print Report
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Staff & Dependents List</h5>
+        <span class="badge bg-primary">Report Date: {{ today }}</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover mb-0 report-table">
+            <thead>
+                <tr>
+                    <th style="width: 3%;">#</th>
+                    <th style="width: 12%;">Staff Name</th>
+                    <th style="width: 8%;">DOB</th>
+                    <th style="width: 12%;">Dependents Name</th>
+                    <th style="width: 12%;">Address in Turkmenistan</th>
+                    <th style="width: 8%;">TM Phone</th>
+                    <th style="width: 12%;">Permanent Address in Malaysia</th>
+                    <th style="width: 8%;">MY Phone</th>
+                    <th style="width: 10%;">Next of Kin (Name/Relationship)</th>
+                    <th style="width: 10%;">NOK Address</th>
+                    <th style="width: 8%;">NOK Phone</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for staff in staff_persons %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>
+                        <strong>{{ staff.name }}</strong>
+                        <br><small class="text-muted">{{ staff.position }}</small>
+                    </td>
+                    <td>{{ staff.date_of_birth|date:"d/m/Y"|default:"-" }}</td>
+                    <td>
+                        {% for dep in staff.dependents.all %}
+                            {{ dep.name }}{% if not forloop.last %}<br>{% endif %}
+                        {% empty %}
+                            <span class="text-muted">-</span>
+                        {% endfor %}
+                    </td>
+                    <td>{{ staff.address_turkmenistan|default:"-"|linebreaksbr }}</td>
+                    <td>{{ staff.phone_turkmenistan|default:"-" }}</td>
+                    <td>{{ staff.address_malaysia|default:"-"|linebreaksbr }}</td>
+                    <td>{{ staff.phone_malaysia|default:"-" }}</td>
+                    <td>
+                        {% if staff.next_of_kin_name %}
+                            {{ staff.next_of_kin_name }}
+                            <br><small class="text-muted">({{ staff.next_of_kin_relationship }})</small>
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ staff.next_of_kin_address|default:"-"|linebreaksbr }}</td>
+                    <td>{{ staff.next_of_kin_phone|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="11" class="text-center py-4 text-muted">
+                        No staff records found. <a href="{% url 'person_create' %}">Add personnel</a> to generate the report.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row no-print">
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body text-center">
+                <h3 class="text-primary">{{ staff_persons|length }}</h3>
+                <small class="text-muted">Total Staff (TLT)</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body text-center">
+                <h3 class="text-success">
+                    {% with total=0 %}
+                        {% for staff in staff_persons %}
+                            {% with dep_count=staff.dependents.count %}
+                            {% endwith %}
+                        {% endfor %}
+                    {% endwith %}
+                    {{ staff_persons.count }}
+                </h3>
+                <small class="text-muted">Records in Report</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body text-center">
+                <h3 class="text-info">{{ today }}</h3>
+                <small class="text-muted">Report Generated</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
